@@ -1,0 +1,12 @@
+{"chromium":"145.0.7632.6","fecha":"2026-12-13T07:28:11.165Z","inicio":{"movimientos":0,"solicitudes":4,"correctas":4,"fallidas":0,"canceladas":0,"erroresJS":0}}
+{"segundos":0,"movimientos":0,"solicitudes":4,"correctas":4,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":1,"heapMiB":5.41,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":60,"movimientos":30,"solicitudes":124,"correctas":124,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.6,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":120,"movimientos":60,"solicitudes":244,"correctas":244,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.82,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":180,"movimientos":90,"solicitudes":364,"correctas":364,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.87,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":240,"movimientos":120,"solicitudes":484,"correctas":484,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.8,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":300,"movimientos":150,"solicitudes":604,"correctas":604,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.9,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":360,"movimientos":180,"solicitudes":724,"correctas":724,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.98,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":420,"movimientos":210,"solicitudes":844,"correctas":844,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":5.99,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":480,"movimientos":240,"solicitudes":964,"correctas":964,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":6.01,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":540,"movimientos":270,"solicitudes":1084,"correctas":1084,"fallidas":0,"canceladas":0,"erroresJS":0,"ventanas":4,"heapMiB":6.08,"nodos":383,"listeners":251,"canvas":2}
+{"segundos":600,"movimientos":300,"solicitudes":1204,"correctas":1196,"fallidas":0,"canceladas":8,"erroresJS":0,"ventanas":4,"heapMiB":6.08,"nodos":383,"listeners":251,"canvas":2}

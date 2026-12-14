@@ -1,0 +1,363 @@
+/* Ambas hojas usan la misma curva. El tirador del buscador viaja con su hoja. */
+.workspace {
+  --abrir: 660ms;
+  --cerrar: 540ms;
+  --curva: cubic-bezier(0.38, 0.18, 0.33, 1);
+  --recorrido: var(--abrir) var(--curva);
+  --verde-ide: #056958;
+  --borde-panel: #e1e9ed;
+  --sombra-panel: 0 10px 34px #041e3540, 0 2px 6px #091f3421;
+  --franja-panel: linear-gradient(104deg, #10314c 5%, #0c4758 60%, #08735f);
+  --fondo-panel:
+    linear-gradient(105deg, #10314c 5%, #0d4357f5 48%, #075c5900 100%),
+    url('./relieve.svg') right center / auto 132% no-repeat, var(--franja-panel);
+}
+.workspace.collapsed {
+  --recorrido: var(--cerrar) var(--curva);
+}
+.collapsed aside > [inert] {
+  visibility: hidden;
+}
+.fold,
+.plegar-ide,
+.pestana-ide {
+  position: absolute;
+  background: linear-gradient(155deg, #086d62, #074e52);
+  border: 1px solid #ffffffa8;
+  color: white;
+  box-shadow:
+    0 4px 15px #062c3252,
+    0 1px 3px #0b373b26;
+}
+.fold,
+.plegar-ide {
+  top: calc(50% - 35px);
+  width: 37px;
+  height: 70px;
+}
+.fold {
+  left: 100%;
+  border-radius: 0 16px 16px 0;
+  border-left: none;
+}
+.plegar-ide {
+  right: 100%;
+  border-radius: 16px 0 0 16px;
+  border-right: none;
+}
+:is(.fold, .plegar-ide, .pestana-ide):not(:disabled):hover {
+  color: white;
+  background: #087967;
+}
+:is(.fold, .plegar-ide, .pestana-ide):focus-visible,
+.abrir-minas:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+:is(.fold, .plegar-ide) .lucide {
+  height: 22px;
+  width: 22px;
+  stroke-width: 2.3;
+}
+.collapsed .fold svg,
+.expanded .handle svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace aside {
+    transition:
+      transform var(--recorrido),
+      block-size var(--recorrido);
+  }
+  .collapsed aside > [inert] {
+    transition: visibility 0s var(--cerrar);
+  }
+  .fold svg,
+  .handle svg {
+    transition: transform var(--recorrido);
+  }
+  .scrollpanel > :is(.atajos-minas, .layerbox, .nota-minas) {
+    transition:
+      translate 460ms var(--curva) 140ms,
+      opacity 420ms ease 140ms;
+  }
+  .collapsed .scrollpanel > :is(.atajos-minas, .layerbox, .nota-minas) {
+    translate: -12px;
+    opacity: 0.68;
+    transition-delay: 0s;
+  }
+  .workspace .basemap,
+  .workspace .map-credits,
+  .workspace .notice,
+  .workspace .measure,
+  .workspace .leaflet-control-container {
+    transition: translate var(--recorrido);
+  }
+}
+/* El mapa ocupa todo el espacio detrás del buscador, incluso con la hoja abierta.
+   Solo la hoja y los controles cambian de posición al plegarla. */
+@media screen and (min-width: 831px) {
+  .collapsed aside {
+    transform: translateX(-100%);
+  }
+  .atlas:not(.full) .map {
+    left: calc(-1 * var(--ancho-panel));
+  }
+  .collapsed .atlas:not(.full) .basemap {
+    translate: calc(-1 * var(--ancho-panel));
+  }
+  .collapsed .atlas:not(.full) :is(.measure, .notice) {
+    translate: calc(-0.5 * var(--ancho-panel));
+  }
+}
+
+.portada-minas,
+.abrir-minas {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 19px 24px;
+  background: var(--fondo-panel);
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 650;
+}
+.portada-minas {
+  margin: 0 -26px 17px;
+}
+.portada-minas h1 {
+  font-size: 22px;
+}
+.abrir-minas:hover {
+  color: white;
+  background-color: var(--verde-ide);
+}
+:is(.portada-minas, .abrir-minas) > .lucide:first-child {
+  width: 23px;
+  height: 23px;
+  color: #8ff1d6;
+  background: #e3fff714;
+  padding: 9px;
+  border: 1px solid #bdf3ed38;
+  border-radius: 14px;
+}
+.portada-minas p,
+.abrir-minas small {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #cef7ec;
+}
+.abrir-minas .push {
+  border-radius: 50%;
+  background-color: #fff2;
+  padding: 4px;
+}
+.workspace aside {
+  --line: var(--borde-panel);
+}
+.workspace .scrollpanel {
+  scrollbar-color: #bad0d3 transparent;
+}
+.workspace .lookup :is(input[type='search'], select) {
+  border-color: #b9cbd4;
+  border-radius: 11px;
+  background-color: #f9fbfd;
+}
+.workspace .lookup :is(input[type='search'], select):focus {
+  border-color: var(--verde-ide);
+  outline: 3px solid #07836e20;
+  outline-offset: 0;
+  background-color: white;
+}
+.workspace .lookup .primary {
+  border-radius: 11px;
+  box-shadow: 0 3px 7px #18478d24;
+}
+.buscar-ide .primary,
+.centrar-ide {
+  background: var(--verde-ide);
+  color: white;
+}
+.buscar-ide .primary:not(:disabled):hover,
+.centrar-ide:not(:disabled):hover {
+  background: #044e46;
+  color: white;
+}
+.workspace .layerbox .heading .lucide {
+  color: var(--verde-ide);
+}
+.workspace .layer-main {
+  --colorCompoundBrandBackground: var(--verde-ide);
+  --colorCompoundBrandBackgroundHover: #04816d;
+  --colorCompoundBrandBackgroundPressed: #05574d;
+}
+.workspace .symbol {
+  border-radius: 10px;
+}
+.workspace .layer-main > button {
+  font-weight: 550;
+}
+.workspace .layer-main .chevron {
+  margin-left: auto;
+}
+.workspace .layer-main:hover > button,
+.atajos-minas button:hover {
+  color: var(--verde-ide);
+}
+.atajos-minas button > .lucide:first-child {
+  padding: 7px;
+  border-radius: 10px;
+  background: #eaf7f3;
+}
+.workspace .layerbox {
+  padding-block-start: 19px;
+}
+.workspace .layerbox .heading {
+  margin-bottom: 8px;
+}
+.workspace footer {
+  background: #f7fafb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layer-main :is(.symbol, .chevron),
+  .atajos-minas .lucide,
+  .abrir-minas .push {
+    transition:
+      transform 300ms var(--curva),
+      translate 300ms var(--curva);
+  }
+  .layer-main > button:hover .symbol {
+    transform: scale(1.08);
+  }
+  .abrir-minas:hover .push,
+  .atajos-minas button:hover .lucide-chevron-right {
+    translate: 3px;
+  }
+}
+@media screen and (max-width: 830px) {
+  .workspace aside {
+    border-radius: 22px 22px 0 0;
+  }
+  .collapsed aside {
+    transform: translateY(100%);
+  }
+  .atlas:not(.full) .map {
+    bottom: calc(10px - var(--alto-panel));
+  }
+  .atlas:not(.full) .leaflet-control-container {
+    z-index: 800;
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100cqh;
+  }
+  .collapsed .atlas:not(.full) :is(.leaflet-control-container, .map-credits) {
+    translate: 0 var(--alto-panel);
+  }
+  .collapsed .atlas:not(.full) .basemap {
+    translate: 0 calc(var(--alto-panel) - 46px);
+  }
+  .expanded:not(.collapsed)
+    .atlas:not(.full)
+    :is(.navigation, .basemap, .map-credits, .leaflet-control-scale) {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .fold {
+    left: 13px;
+    top: -52px;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid #fffb;
+  }
+  .fold svg {
+    transform: rotate(-90deg);
+  }
+  .collapsed .fold {
+    translate: 0 -46px;
+  }
+  .collapsed .fold svg {
+    transform: rotate(90deg);
+  }
+  .handle button {
+    color: #396b73;
+    gap: 4px;
+  }
+  .handle button::before,
+  .handle button::after {
+    content: '';
+    height: 3px;
+    width: 19px;
+    background: #bfd0d5;
+    border-radius: 2px;
+  }
+  .portada-minas,
+  .abrir-minas {
+    margin: 2px 14px 12px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .portada-minas {
+    margin-inline: -7px;
+  }
+  .portada-minas h1 {
+    font-size: 18px;
+  }
+  :is(.portada-minas, .abrir-minas) > .lucide:first-child {
+    padding: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+  }
+  .portada-minas p,
+  .abrir-minas small {
+    margin-top: 1px;
+  }
+  .atajos-minas h2 {
+    margin-bottom: 5px;
+    font-size: 16px;
+  }
+  .atajos-minas button {
+    min-height: 43px;
+  }
+  .atajos-minas button > .lucide:first-child {
+    padding: 6px;
+    width: 16px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace .atlas:not(.full) :is(.navigation, .basemap, .map-credits, .leaflet-control-scale) {
+      transition:
+        translate var(--recorrido),
+        opacity 210ms ease,
+        visibility 210ms;
+    }
+    .fold {
+      transition: translate var(--recorrido);
+    }
+  }
+}
+@media (max-width: 370px) {
+  .fold {
+    left: 8px;
+  }
+  .portada-minas p,
+  .abrir-minas small,
+  .atajos-minas small {
+    font-size: 11px;
+  }
+  .atajos-minas button > .lucide:first-child {
+    width: 15px;
+    padding: 3px;
+  }
+  .abrir-minas .push {
+    padding: 0;
+    background: transparent;
+  }
+}

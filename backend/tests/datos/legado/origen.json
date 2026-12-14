@@ -1,0 +1,35 @@
+{
+  "formato": 1,
+  "fuente": "Migración sintética para ensayo",
+  "fecha": "2025-07-03",
+  "srid": 4326,
+  "municipios": [{"id": 5}, {"id": 12}],
+  "predios": [
+    {
+      "id": 37,
+      "municipio_id": 5,
+      "geom": {
+        "type": "Polygon",
+        "coordinates": [[[-55.237, -34.377], [-55.237, -34.378], [-55.236, -34.378], [-55.236, -34.377], [-55.237, -34.377]]]
+      }
+    },
+    {
+      "id": 42,
+      "municipio_id": 12,
+      "geom": {
+        "type": "Polygon",
+        "coordinates": [[[-54.534, -33.454], [-54.534, -33.455], [-54.533, -33.455], [-54.533, -33.454], [-54.534, -33.454]]]
+      }
+    }
+  ],
+  "tramite": [
+    {"id": 901, "folio": "DEMO-08", "tipo": "LIC-1", "predio_id": 37, "municipio_id": 5, "status": 501, "id_usuario": 40},
+    {"id": 954, "folio": "DEMO-09", "tipo": "LIC-1", "predio_id": 42, "municipio_id": 12, "status": 909, "id_usuario": 16, "id_usuario_ventanilla": 38}
+  ],
+  "eventos": [
+    {"id": 155, "tramite_id": 901, "status": 100, "fecha": "2025-01-22T08:30:00-03:00"},
+    {"id": 166, "tramite_id": 901, "status": 501, "fecha": "2025-02-02T14:05:00-03:00"},
+    {"id": 199, "tramite_id": 954, "status": 909, "fecha": "2025-02-03T11:45:00-03:00"}
+  ],
+  "adjuntos": []
+}

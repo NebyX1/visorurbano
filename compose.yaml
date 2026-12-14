@@ -1,0 +1,87 @@
+services:
+  database:
+    build: ./database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: visor
+      POSTGRES_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      APP_PASSWORD: ${DB_PASSWORD:?}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?}
+      DEMO: ${DEMO:-0}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [privada]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d visor"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      APP_PASSWORD: ${DB_PASSWORD:?}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      DEMO: ${DEMO:-0}
+      FLASK_CONFIG: ${FLASK_CONFIG:-production}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      DATABASE_URI: ${DATABASE_URI:-}
+      MIGRATION_DATABASE_URI: ${MIGRATION_DATABASE_URI:-}
+      SITE_URL: ${SITE_URL:?}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-2}
+      MAIL_SERVER: ${MAIL_SERVER:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+      MAIL_USE_SSL: ${MAIL_USE_SSL:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
+    expose: ["8000"]
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [privada,web]
+    volumes:
+      - documentos:/var/lib/visor
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_MARCAS_ORIGINALES: ${MARCAS_ORIGINALES:-0}
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
+      SITE_URL: ${SITE_URL:?}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-/api/v1}
+      PUBLIC_ALLOWED_URLS: ${PUBLIC_ALLOWED_URLS:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+volumes:
+  pgdata:
+  documentos:
+networks:
+  privada:
+    internal: true
+  web: {}

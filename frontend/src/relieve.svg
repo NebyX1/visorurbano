@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" fill="none" stroke="#91f6d9" stroke-width="1">
+  <defs>
+    <path id="curva" d="M -40 113 C -14 61 17 93 56 61 S 57 0 100 8 S 149 44 180 8 S 218 -16 244 -4"/>
+  </defs>
+  <g opacity=".33">
+    <use href="#curva" x="-6" y="-36"/>
+    <use href="#curva" x="-5" y="-28"/>
+    <use href="#curva" x="-4" y="-20"/>
+    <use href="#curva" x="-3" y="-12"/>
+    <use href="#curva" x="-2" y="-4"/>
+    <use href="#curva" x="-1" y="4"/>
+    <use href="#curva" x="0" y="12"/>
+    <use href="#curva" x="2" y="20"/>
+    <use href="#curva" x="5" y="28"/>
+    <use href="#curva" x="9" y="36"/>
+    <use href="#curva" x="14" y="44"/>
+    <use href="#curva" x="19" y="52"/>
+    <use href="#curva" x="24" y="60"/>
+    <use href="#curva" x="29" y="68"/>
+    <use href="#curva" x="34" y="76"/>
+    <use href="#curva" x="39" y="84"/>
+    <use href="#curva" x="44" y="92"/>
+    <use href="#curva" x="49" y="100"/>
+    <use href="#curva" x="54" y="108"/>
+  </g>
+</svg>

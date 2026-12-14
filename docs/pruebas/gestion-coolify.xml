@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="34.837468">
+<testsuite name="gestion.spec.ts" timestamp="2026-12-13T23:14:33.598Z" hostname="" tests="2" failures="0" skipped="0" time="32.603" errors="0">
+<testcase name="Minas · iniciar desde calles, ingresar y conservar el padrón de Catastro" classname="gestion.spec.ts" time="7.729">
+</testcase>
+<testcase name="TRA-02 y TRA-03 · expediente web observado y presencial derivado" classname="gestion.spec.ts" time="24.874">
+</testcase>
+</testsuite>
+</testsuites>

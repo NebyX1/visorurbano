@@ -1,0 +1,10 @@
+{
+  "divisiones": {"5": "Lavalleja", "12": "Lavalleja"},
+  "padrones": {
+    "37": {"division": "Lavalleja", "zona": "Urbana", "localidad": "Minas", "referencia": "MIN-1234", "numero": "1234", "seccion": "01"},
+    "42": {"division": "Lavalleja", "zona": "Urbana", "localidad": "José Pedro Varela", "referencia": "JPV-1234", "numero": "1234", "seccion": "02"}
+  },
+  "estados": {"100": "presentado", "501": "en_revision", "909": "rechazado"},
+  "usuarios": {"40": "Titular 1", "16": "Titular 2", "38": "Funcionario 1"},
+  "tramites": {"LIC-1": "Procedimiento sintético"}
+}

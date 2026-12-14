@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="operacion" tests="1" errors="0" failures="0"><testcase name="OPS-01" classname="simulacro" time="26.34"><system-out>{"alembic": "0003", "postgres": "PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit", "postgis": "3.5.2", "capas": 7, "elementos": 5820, "expedientes": 8, "eventos": 50, "adjuntos": 4, "documentos": 10, "informes": 2, "sin_vinculo": 0}</system-out></testcase></testsuite>

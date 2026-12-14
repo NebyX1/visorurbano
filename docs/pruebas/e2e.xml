@@ -1,0 +1,34 @@
+<testsuites id="" name="" tests="12" failures="0" skipped="0" errors="0" time="47.99434">
+<testsuite name="gestion.spec.ts" timestamp="2026-12-13T08:16:00.480Z" hostname="" tests="1" failures="0" skipped="0" time="24.387" errors="0">
+<testcase name="TRA-02 y TRA-03 · expediente web observado y presencial derivado" classname="gestion.spec.ts" time="24.387">
+</testcase>
+</testsuite>
+<testsuite name="mapa.spec.ts" timestamp="2026-12-13T08:16:00.480Z" hostname="" tests="10" failures="0" skipped="0" time="14.426" errors="0">
+<testcase name="GIS-01 · elegir padrón homónimo, revisar norma y volver al listado" classname="mapa.spec.ts" time="2.026">
+</testcase>
+<testcase name="GIS-03 · cancelar respuestas obsoletas al cambiar de ventana y zoom" classname="mapa.spec.ts" time="2.361">
+</testcase>
+<testcase name="UI-01 · celular y teclado con callejero fuera de servicio" classname="mapa.spec.ts" time="1.534">
+</testcase>
+<testcase name="LIC-01 · reconocimiento, avisos y licencia del callejero accesibles" classname="mapa.spec.ts" time="0.758">
+</testcase>
+<testcase name="PDF-01 · archivo informativo, verificación pública y hash" classname="mapa.spec.ts" time="0.795">
+</testcase>
+<testcase name="MAP-02 · puntero, selección, volver y enlace de ventana" classname="mapa.spec.ts" time="2.839">
+</testcase>
+<testcase name="MAP-03 · fuente, opacidad, leyenda y descarga por extensión e ID" classname="mapa.spec.ts" time="1.495">
+</testcase>
+<testcase name="MAP-04 · medir longitud, superficie, descargar polígono y limpiar" classname="mapa.spec.ts" time="1.276">
+</testcase>
+<testcase name="MAP-05 · localidad y callejero local, limpiar y volver a buscar" classname="mapa.spec.ts" time="0.676">
+</testcase>
+<testcase name="CAT-01 · consultar requisitos sin sesión y abrir registro y recuperación" classname="mapa.spec.ts" time="0.666">
+</testcase>
+</testsuite>
+<testsuite name="xyz.spec.ts" timestamp="2026-12-13T08:16:00.480Z" hostname="" tests="1" failures="0" skipped="0" time="5.456" errors="0">
+<testcase name="MAP-06 · activar fondo XYZ local, recibir teselas y ocultarlo" classname="xyz.spec.ts" time="5.456">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

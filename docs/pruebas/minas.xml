@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="3.192" timestamp="2026-12-13T10:24:08.492428+00:00" hostname="f26a3585793d"><testcase classname="tests.test_minas" name="test_minas_real_aislada" time="2.870" /></testsuite></testsuites>

@@ -1,0 +1,22 @@
+# Solo para docker compose local. Coolify debe usar exclusivamente -f compose.yaml.
+services:
+  backend:
+    environment:
+      MAIL_SERVER: ${MAIL_SERVER:-${SMTP_HOST:-}}
+      MAIL_PORT: ${MAIL_PORT:-${SMTP_PORT:-587}}
+      MAIL_USERNAME: ${MAIL_USERNAME:-${SMTP_USER:-}}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-${SMTP_PASSWORD:-}}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-${SMTP_FROM:-}}
+      FLASK_CONFIG: ${FLASK_CONFIG:-development}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:${HTTP_PORT:-8189},http://localhost:5173,http://127.0.0.1:5173}
+  frontend:
+    build:
+      args:
+        VITE_MARCAS_ORIGINALES: ${MARCAS_ORIGINALES:-${DEMO:-0}}
+    environment:
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8189}:8080"

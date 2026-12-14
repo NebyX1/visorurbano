@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="7.108696000000001">
+<testsuite name="minas.spec.ts" timestamp="2026-12-13T23:17:12.478Z" hostname="" tests="1" failures="0" skipped="0" time="5.041" errors="0">
+<testcase name="Minas · pantalla pequeña y búsqueda por teclado" classname="minas.spec.ts" time="5.041">
+</testcase>
+</testsuite>
+</testsuites>

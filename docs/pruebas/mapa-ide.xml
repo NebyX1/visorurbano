@@ -1,0 +1,54 @@
+<testsuites id="" name="" tests="23" failures="0" skipped="0" errors="0" time="71.714197">
+<testsuite name="mapa.spec.ts" timestamp="2026-12-13T23:15:02.166Z" hostname="" tests="10" failures="0" skipped="0" time="15.768" errors="0">
+<testcase name="GIS-01 · elegir padrón homónimo, revisar norma y volver al listado" classname="mapa.spec.ts" time="2.056">
+</testcase>
+<testcase name="GIS-03 · cancelar respuestas obsoletas al cambiar de ventana y zoom" classname="mapa.spec.ts" time="2.606">
+</testcase>
+<testcase name="UI-01 · celular y teclado con callejero fuera de servicio" classname="mapa.spec.ts" time="2.502">
+</testcase>
+<testcase name="LIC-01 · reconocimiento, avisos y licencia del callejero accesibles" classname="mapa.spec.ts" time="0.698">
+</testcase>
+<testcase name="PDF-01 · archivo informativo, verificación pública y hash" classname="mapa.spec.ts" time="0.753">
+</testcase>
+<testcase name="MAP-02 · puntero, selección, volver y enlace de ventana" classname="mapa.spec.ts" time="2.833">
+</testcase>
+<testcase name="MAP-03 · fuente, opacidad, leyenda y descarga por extensión e ID" classname="mapa.spec.ts" time="1.557">
+</testcase>
+<testcase name="MAP-04 · medir longitud, superficie, descargar polígono y limpiar" classname="mapa.spec.ts" time="1.317">
+</testcase>
+<testcase name="MAP-05 · localidad y callejero local, limpiar y volver a buscar" classname="mapa.spec.ts" time="0.704">
+</testcase>
+<testcase name="CAT-01 · consultar requisitos sin sesión y abrir registro y recuperación" classname="mapa.spec.ts" time="0.742">
+</testcase>
+</testsuite>
+<testsuite name="minas.spec.ts" timestamp="2026-12-13T23:15:02.166Z" hostname="" tests="5" failures="0" skipped="0" time="14.841" errors="0">
+<testcase name="Minas · foto, capas reales, geositios y aislamiento del ensayo" classname="minas.spec.ts" time="2.646">
+</testcase>
+<testcase name="Minas · enlaces por número y dirección, descarga y clic en el terreno" classname="minas.spec.ts" time="3.206">
+</testcase>
+<testcase name="Minas · pantalla pequeña y búsqueda por teclado" classname="minas.spec.ts" time="2.089">
+</testcase>
+<testcase name="Minas · mosaico ampliado, descarga sin duplicados y ficha del museo" classname="minas.spec.ts" time="3.842">
+</testcase>
+<testcase name="Minas · numeración opcional, escala y sincronización de los dos paneles" classname="minas.spec.ts" time="3.058">
+</testcase>
+</testsuite>
+<testsuite name="panel-ide.spec.ts" timestamp="2026-12-13T23:15:02.166Z" hostname="" tests="8" failures="0" skipped="0" time="38.236" errors="0">
+<testcase name="Panel IDE · acceso inicial, teclado, opacidad y capas sincronizadas" classname="panel-ide.spec.ts" time="6.227">
+</testcase>
+<testcase name="Panel IDE · acceso en pantalla completa y recuperación desde fuera de cobertura" classname="panel-ide.spec.ts" time="2.091">
+</testcase>
+<testcase name="Panel IDE · conserva la ficha y la posición al comparar foto y calles" classname="panel-ide.spec.ts" time="5.147">
+</testcase>
+<testcase name="El fondo conserva las fichas 1514 y 1238, su normativa y los trámites" classname="panel-ide.spec.ts" time="4.353">
+</testcase>
+<testcase name="Panel IDE · celular, vista pequeña y cierre al elegir una base" classname="panel-ide.spec.ts" time="11.417">
+</testcase>
+<testcase name="Paneles · desplazamiento de entrada y salida sin perder la búsqueda ni las capas" classname="panel-ide.spec.ts" time="3.422">
+</testcase>
+<testcase name="Buscador · la foto, los padrones y la plaza permanecen fijos durante todo el recorrido" classname="panel-ide.spec.ts" time="4.414">
+</testcase>
+<testcase name="Paneles · movimiento reducido y controles libres en pantallas angostas" classname="panel-ide.spec.ts" time="1.165">
+</testcase>
+</testsuite>
+</testsuites>

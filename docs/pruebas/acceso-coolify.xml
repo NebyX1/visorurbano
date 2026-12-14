@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="2.255362">
+<testsuite name="acceso.spec.ts" timestamp="2026-12-13T23:16:39.668Z" hostname="" tests="2" failures="0" skipped="0" time="0.367" errors="0">
+<testcase name="Acceso · el proxy conserva los 404 y no expone el panel de gestión" classname="acceso.spec.ts" time="0.334">
+</testcase>
+<testcase name="Acceso · configuración pública y orígenes permitidos" classname="acceso.spec.ts" time="0.033">
+</testcase>
+</testsuite>
+</testsuites>

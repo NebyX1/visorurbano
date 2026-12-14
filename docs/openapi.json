@@ -1,0 +1,6037 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Visor Urbano Lavalleja",
+    "version": "1.0.0",
+    "description": "Contrato local de la API v1. Datos de ensayo sin validez institucional. Una operación protegida requiere sesión, ámbito y acción habilitada por el servidor. Toda escritura autenticada incluye el token CSRF de la sesión. Las fechas sin hora se interpretan en Uruguay."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/live": {
+      "get": {
+        "operationId": "vida",
+        "tags": [
+          "Servicio"
+        ],
+        "summary": "Comprobar que Flask responde",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string",
+                      "enum": [
+                        "activo"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "estado"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "disponibilidad",
+        "tags": [
+          "Servicio"
+        ],
+        "summary": "Comprobar esquema, PostGIS y modo de ejecución",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string",
+                      "enum": [
+                        "disponible"
+                      ]
+                    },
+                    "ensayo": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "estado",
+                    "ensayo"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/capas": {
+      "get": {
+        "operationId": "capas",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Listar capas habilitadas y localidades catastrales",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Capa"
+                      }
+                    },
+                    "localidades": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "ensayo": {
+                      "type": "boolean"
+                    },
+                    "muestra_minas": {
+                      "type": "boolean",
+                      "description": "Muestra pública disponible para la demostración de Minas."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "localidades",
+                    "ensayo",
+                    "muestra_minas"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          }
+        },
+        "parameters": [
+          {
+            "name": "value",
+            "in": "query",
+            "required": false,
+            "description": "Identificador exacto publicado",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,48}$"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Orden exacto de presentación",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona la muestra de Minas en ensayo. Sin este parámetro se usa el catálogo habitual."
+          }
+        ]
+      }
+    },
+    "/capas/{capa}/elementos": {
+      "get": {
+        "operationId": "elementos",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Consultar una ventana vectorial",
+        "description": "Los datos están en EPSG:4326. Se rechazan consultas de más de 1.500 geometrías o 150.000 vértices. No se anuncia una selección parcial.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "capa",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          },
+          {
+            "in": "query",
+            "name": "bbox",
+            "schema": {
+              "type": "string",
+              "example": "-55.241,-34.381,-55.230,-34.372"
+            },
+            "required": true,
+            "description": "oeste,sur,este,norte en grados"
+          },
+          {
+            "in": "query",
+            "name": "zoom",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            },
+            "required": true,
+            "description": "Zoom del mapa"
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "Versión esperada del catálogo"
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ventana"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de representación para revalidar."
+              }
+            }
+          },
+          "304": {
+            "description": "La representación permanece sin cambios."
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/capas/{capa}/xyz/{version}/{z}/{x}/{y}.png": {
+      "get": {
+        "operationId": "tesela",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Consultar una tesela XYZ publicada",
+        "description": "Solo versión activa. Cada coordenada es menor que 2 elevado al zoom. Sin cobertura devuelve 404.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "capa",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          },
+          {
+            "in": "path",
+            "required": true,
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "in": "path",
+            "required": true,
+            "name": "z",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 21
+            }
+          },
+          {
+            "in": "path",
+            "required": true,
+            "name": "x",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "in": "path",
+            "required": true,
+            "name": "y",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de representación para revalidar."
+              }
+            }
+          },
+          "304": {
+            "description": "La representación permanece sin cambios."
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/padrones": {
+      "get": {
+        "operationId": "buscar",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Buscar por número, referencia, dirección o alias",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "localidad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false,
+            "description": "Nombre exacto o Área rural"
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona la muestra de Minas en ensayo. Sin este parámetro se usa el catálogo habitual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Busqueda"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/padrones/identificar": {
+      "get": {
+        "operationId": "identificar",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Identificar todos los padrones que cubren un punto",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lon",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "required": true,
+            "description": "Longitud"
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "required": true,
+            "description": "Latitud"
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona la muestra de Minas en ensayo. Sin este parámetro se usa el catálogo habitual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Busqueda"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/padrones/{id}": {
+      "get": {
+        "operationId": "ficha",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Consultar superficie, fuente y restricciones",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "in": "query",
+            "name": "actividad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Actividad a contrastar por zona"
+          },
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona la muestra de Minas en ensayo. Sin este parámetro se usa el catálogo habitual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ficha"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/padrones/{id}/geometria": {
+      "get": {
+        "operationId": "geometria",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Obtener el multipolígono completo de la edición publicada",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona la muestra de Minas en ensayo. Sin este parámetro se usa el catálogo habitual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Geometria"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de representación para revalidar."
+              }
+            }
+          },
+          "304": {
+            "description": "La representación permanece sin cambios."
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/padrones/{id}/ficha.pdf": {
+      "get": {
+        "operationId": "pdf",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Generar la ficha informativa y conservar la evidencia",
+        "description": "Se reutiliza la emisión del mismo día local si coincide la ficha y geometría. El código F- permite verificar el hash.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "datos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ide"
+              ]
+            },
+            "required": false,
+            "description": "Selecciona el parcelario de Minas para la ficha de ensayo, independientemente del fondo del mapa."
+          },
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/informes/{codigo}": {
+      "get": {
+        "operationId": "verificarFicha",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Verificar una ficha informativa por código",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "codigo",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/admin/capas": {
+      "get": {
+        "operationId": "capasInternas",
+        "tags": [
+          "Cartografía y normativa"
+        ],
+        "summary": "Consultar capas administrables y versiones",
+        "description": "Requiere permiso departamental sin restricción de localidad. Para zonas se requiere normativa, para el resto capas. También se admite admin.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CapaInterna"
+                      }
+                    },
+                    "puede_crear": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "puede_crear"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "crearCapa",
+        "tags": [
+          "Cartografía y normativa"
+        ],
+        "summary": "Crear una capa temática vectorial",
+        "description": "Requiere rol capas o admin sin restricción de localidad. La capa aún no contiene una versión publicada.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^tema-[a-z0-9]+(-[a-z0-9]+)*$",
+                    "maxLength": 48
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "id",
+                  "nombre",
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/admin/capas/{capa}/importar": {
+      "post": {
+        "operationId": "importar",
+        "tags": [
+          "Cartografía y normativa"
+        ],
+        "summary": "Previsualizar y preparar una versión vectorial",
+        "description": "Requiere permiso departamental sin restricción de localidad. Para zonas se requiere normativa, para el resto capas. También se admite admin. Archivo de hasta 32 MiB y 120.000 elementos. Revisar valida antes de publicar. Los errores de geometría se informan incluso con HTTP 200.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "capa",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Carga"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Control"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/admin/capas/{capa}/publicar": {
+      "post": {
+        "operationId": "publicar",
+        "tags": [
+          "Cartografía y normativa"
+        ],
+        "summary": "Activar o recuperar una versión válida",
+        "description": "Requiere permiso departamental sin restricción de localidad. Para zonas se requiere normativa, para el resto capas. También se admite admin.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "capa",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Activar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "required": [
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/admin/capas/{capa}": {
+      "patch": {
+        "operationId": "editarCapa",
+        "tags": [
+          "Cartografía y normativa"
+        ],
+        "summary": "Cambiar estilo, orden o disponibilidad",
+        "description": "Requiere permiso departamental sin restricción de localidad. Para zonas se requiere normativa, para el resto capas. También se admite admin.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "capa",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Estilo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/sesion": {
+      "get": {
+        "operationId": "sesion",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Obtener sesión y token CSRF",
+        "description": "Sin autenticación devuelve usuario nulo y token vacío.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "ingresar",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Iniciar una sesión revocable",
+        "description": "Acceso de solicitantes y personal sin rol de administrador. Las cuentas administrativas ingresan por /admin/login.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acceso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "salir",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Cerrar la sesión actual",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/registro": {
+      "post": {
+        "operationId": "alta",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Crear una cuenta de solicitante e iniciar sesión",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/recuperar": {
+      "post": {
+        "operationId": "recuperar",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Canjear un token de uso único y revocar sesiones",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recuperacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "operationId": "usuarios",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Listar cuentas",
+        "description": "Solo administración.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Usuario"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "rol",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "solicitante",
+                "ventanilla",
+                "revisor",
+                "director",
+                "admin",
+                "capas",
+                "normativa"
+              ]
+            },
+            "description": "Filtrar por uno de los roles asignados.",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/usuarios/{id}": {
+      "patch": {
+        "operationId": "perfil",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Cambiar permisos y revocar sesiones",
+        "description": "Solo otra cuenta administradora. Los roles internos necesitan TOTP ya configurado. Se reemplazan roles, área, localidad y estado. El nombre es opcional.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Perfil"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "get": {
+        "operationId": "consultarUsuario",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Consultar una cuenta",
+        "description": "Solo administración. Se audita la consulta.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/auditoria": {
+      "get": {
+        "operationId": "auditoria",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Revisar las últimas 200 entradas de auditoría",
+        "description": "Solo para superadministradores.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Auditoria"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/tramites": {
+      "get": {
+        "operationId": "tramites",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Consultar versiones habilitadas y vigentes",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tramite"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "description": "Incluye la definición de campos y los requisitos de cada versión pública vigente."
+      }
+    },
+    "/admin/tramites": {
+      "get": {
+        "operationId": "catalogo",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Obtener versiones actuales, incluidas las inactivas",
+        "description": "Solo administración.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tramite"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publicarTramite",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Crear trámite o publicar versión de reemplazo",
+        "description": "Solo administración. Omitir campos al reemplazar conserva la lista de la versión previa. Enviar [] retira todas sus preguntas en la nueva edición.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicarTramite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tramite"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/areas": {
+      "get": {
+        "operationId": "areas",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Enumerar áreas activas e inactivas",
+        "description": "Ventanilla, revisión, dirección o administración.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Area"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "guardarArea",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Crear, habilitar o desactivar un área",
+        "description": "Solo administración.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "activa": {
+                    "type": "boolean"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "activa",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Area"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/equipos": {
+      "get": {
+        "operationId": "equipos",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Consultar revisores asignables por oficina",
+        "description": "Dirección, ventanilla o administración.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "area": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "area"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/expedientes": {
+      "get": {
+        "operationId": "bandeja",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Listar expedientes visibles en páginas de 20",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Número o padrón"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "borrador",
+                "presentado",
+                "recibido",
+                "en_revision",
+                "observado",
+                "elevado",
+                "aprobado",
+                "rechazado",
+                "emitido",
+                "cerrado",
+                "desistido",
+                "vencido"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "localidad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false,
+            "description": "Nombre exacto o __rural__ cuando la localidad está vacía."
+          },
+          {
+            "in": "query",
+            "name": "canal",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "ventanilla",
+                "presencial"
+              ]
+            },
+            "required": false,
+            "description": "Canal de ingreso. El alias presencial equivale a ventanilla. Se admite una sola aparición del parámetro."
+          },
+          {
+            "name": "emitidos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "Con 1 incluye solo estados emitido y cerrado. Con 0 se omite esta restricción. Se admite una sola aparición del parámetro."
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID de versión de trámite"
+          },
+          {
+            "in": "query",
+            "name": "asignado",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID del revisor"
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación inicial inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación final inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "pendientes",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso"
+          },
+          {
+            "in": "query",
+            "name": "vencidos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso fuera de plazo"
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "default": 1
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "mes_emision",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "description": "Mes civil de la emisión en America/Montevideo.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Resumen"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "pagina": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "pagina"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "crear",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Iniciar un borrador en línea o por ventanilla",
+        "description": "Cada solicitud de creación inicia un borrador nuevo. Se aceptan respuestas parciales válidas. El reintento idempotente corresponde a la acción presentar sobre el mismo ID.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Crear"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expediente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/expedientes/{id}": {
+      "get": {
+        "operationId": "expediente",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Consultar el expediente y su historial permitido",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expediente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "description": "Incluye la definición de campos de la versión vinculada al expediente y sus respuestas."
+      },
+      "patch": {
+        "operationId": "guardar",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Guardar detalle, representación o respuestas",
+        "description": "Solo en borrador u observado y con permiso de ingreso. Omitir respuestas conserva el conjunto. Enviarlo sustituye todas las respuestas, incluso si se envía {}.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Editar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expediente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/expedientes/{id}/acciones": {
+      "post": {
+        "operationId": "accion",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Ejecutar una acción válida",
+        "description": "Consultar acciones en el detalle. Al presentar o subsanar se exigen detalle, respuestas obligatorias y adjuntos requeridos. La presentación es idempotente. Al cambiar de oficina el actor puede perder acceso y recibir solo el ID y derivado.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Expediente"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2147483647
+                        },
+                        "derivado": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "derivado"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/expedientes/{id}/adjuntos": {
+      "post": {
+        "operationId": "adjuntar",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Agregar versión de un requisito o anexo",
+        "description": "Hasta 8 MiB. PDF de 1 a 200 páginas sin cifrado ni formulario, PNG o JPEG de hasta 24 megapíxeles. Solo si editable.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Archivo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checksum idéntico a la última versión del requisito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expediente"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expediente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/notificaciones": {
+      "get": {
+        "operationId": "notificaciones",
+        "tags": [
+          "Expedientes"
+        ],
+        "summary": "Consultar hasta 100 avisos de expedientes aún visibles",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "expediente_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "mensaje": {
+                        "type": "string"
+                      },
+                      "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expediente_id",
+                      "mensaje",
+                      "fecha"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/adjuntos/{id}": {
+      "get": {
+        "operationId": "descargarAdjunto",
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Descargar archivo si se conserva acceso al expediente",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/documentos/{id}": {
+      "get": {
+        "operationId": "descargarDocumento",
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Descargar constancia o resultado privado",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/verificar/{codigo}": {
+      "get": {
+        "operationId": "verificarDocumento",
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Verificar un documento sin exponer su contenido",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "codigo",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 48
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/reportes": {
+      "get": {
+        "operationId": "reportes",
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Consultar conteos de expedientes y eventos",
+        "description": "Dirección en su ámbito o administración. La exportación admite hasta 5.000 registros.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Número o padrón"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "borrador",
+                "presentado",
+                "recibido",
+                "en_revision",
+                "observado",
+                "elevado",
+                "aprobado",
+                "rechazado",
+                "emitido",
+                "cerrado",
+                "desistido",
+                "vencido"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "localidad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false,
+            "description": "Nombre exacto o __rural__ cuando la localidad está vacía."
+          },
+          {
+            "in": "query",
+            "name": "canal",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "ventanilla",
+                "presencial"
+              ]
+            },
+            "required": false,
+            "description": "Canal de ingreso. El alias presencial equivale a ventanilla. Se admite una sola aparición del parámetro."
+          },
+          {
+            "name": "emitidos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "Con 1 incluye solo estados emitido y cerrado. Con 0 se omite esta restricción. Se admite una sola aparición del parámetro."
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID de versión de trámite"
+          },
+          {
+            "in": "query",
+            "name": "asignado",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID del revisor"
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación inicial inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación final inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "pendientes",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso"
+          },
+          {
+            "in": "query",
+            "name": "vencidos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso fuera de plazo"
+          },
+          {
+            "in": "query",
+            "name": "mes_emision",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "description": "Mes civil de la emisión en America/Montevideo.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reporte"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/reportes.csv": {
+      "get": {
+        "operationId": "csv",
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Exportar CSV UTF-8 separado por punto y coma",
+        "description": "Dirección en su ámbito o administración. La exportación admite hasta 5.000 registros.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Número o padrón"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "borrador",
+                "presentado",
+                "recibido",
+                "en_revision",
+                "observado",
+                "elevado",
+                "aprobado",
+                "rechazado",
+                "emitido",
+                "cerrado",
+                "desistido",
+                "vencido"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "localidad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false,
+            "description": "Nombre exacto o __rural__ cuando la localidad está vacía."
+          },
+          {
+            "in": "query",
+            "name": "canal",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "ventanilla",
+                "presencial"
+              ]
+            },
+            "required": false,
+            "description": "Canal de ingreso. El alias presencial equivale a ventanilla. Se admite una sola aparición del parámetro."
+          },
+          {
+            "name": "emitidos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "Con 1 incluye solo estados emitido y cerrado. Con 0 se omite esta restricción. Se admite una sola aparición del parámetro."
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID de versión de trámite"
+          },
+          {
+            "in": "query",
+            "name": "asignado",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID del revisor"
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación inicial inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación final inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "pendientes",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso"
+          },
+          {
+            "in": "query",
+            "name": "vencidos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso fuera de plazo"
+          },
+          {
+            "in": "query",
+            "name": "mes_emision",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "description": "Mes civil de la emisión en America/Montevideo.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/reportes.xlsx": {
+      "get": {
+        "operationId": "xlsx",
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Exportar un libro de expedientes",
+        "description": "Dirección en su ámbito o administración. La exportación admite hasta 5.000 registros.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Número o padrón"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "borrador",
+                "presentado",
+                "recibido",
+                "en_revision",
+                "observado",
+                "elevado",
+                "aprobado",
+                "rechazado",
+                "emitido",
+                "cerrado",
+                "desistido",
+                "vencido"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "localidad",
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            },
+            "required": false,
+            "description": "Nombre exacto o __rural__ cuando la localidad está vacía."
+          },
+          {
+            "in": "query",
+            "name": "canal",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "ventanilla",
+                "presencial"
+              ]
+            },
+            "required": false,
+            "description": "Canal de ingreso. El alias presencial equivale a ventanilla. Se admite una sola aparición del parámetro."
+          },
+          {
+            "name": "emitidos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "Con 1 incluye solo estados emitido y cerrado. Con 0 se omite esta restricción. Se admite una sola aparición del parámetro."
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID de versión de trámite"
+          },
+          {
+            "in": "query",
+            "name": "asignado",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "description": "ID del revisor"
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación inicial inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "description": "Fecha de creación final inclusiva"
+          },
+          {
+            "in": "query",
+            "name": "pendientes",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso"
+          },
+          {
+            "in": "query",
+            "name": "vencidos",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "description": "Solo expedientes en curso fuera de plazo"
+          },
+          {
+            "in": "query",
+            "name": "mes_emision",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "description": "Mes civil de la emisión en America/Montevideo.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/capas/{capa}": {
+      "get": {
+        "operationId": "consultarCapa",
+        "tags": [
+          "Territorio"
+        ],
+        "summary": "Obtener el descriptor de una capa publicada",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capa",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 48
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capa"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/tramites/{id}/requisitos.pdf": {
+      "get": {
+        "operationId": "requisitosPDF",
+        "tags": [
+          "Catálogo y equipos"
+        ],
+        "summary": "Descargar guía de requisitos del trámite",
+        "description": "Guía pública de requisitos y preguntas de la versión vigente, sin respuestas privadas. Incluye obligatoriedad y relación con los adjuntos.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/perfil": {
+      "get": {
+        "operationId": "cuentaPropia",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Consultar la cuenta de la sesión",
+        "description": "Incluye un indicador de configuración de doble factor.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentaPropia"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/perfil/contrasena": {
+      "post": {
+        "operationId": "cambiarClave",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Cambiar la contraseña de la propia cuenta",
+        "description": "Exige la clave previa y, si corresponde, un TOTP válido. La contraseña nueva debe diferir de la anterior. Revoca todas las sesiones de la cuenta y elimina la cookie.",
+        "security": [
+          {
+            "sesion": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioClave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "csrf": {
+                      "type": "string",
+                      "enum": [
+                        ""
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "csrf"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/roles": {
+      "get": {
+        "operationId": "listarRoles",
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Obtener los roles disponibles",
+        "description": "Solo administración. Lista ordenada por identificador.",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "solicitante",
+                      "ventanilla",
+                      "revisor",
+                      "director",
+                      "admin",
+                      "capas",
+                      "normativa"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "solicitud": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "Capa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 48
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "opacidad": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "zoom_min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "leyenda": {
+            "type": "string"
+          },
+          "atribucion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "vigente": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "vector",
+              "xyz"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "color",
+          "orden",
+          "opacidad",
+          "zoom_min",
+          "visible",
+          "leyenda",
+          "atribucion",
+          "fecha",
+          "version",
+          "vigente",
+          "revision",
+          "tipo"
+        ]
+      },
+      "Control": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "validas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "duplicados": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "invalidas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "referencias_rotas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "errores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extension": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Oeste, sur, este y norte en EPSG:4326.",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "valida": {
+            "type": "boolean"
+          },
+          "altas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "bajas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "cambios": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "repetida": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "total",
+          "errores",
+          "version",
+          "valida"
+        ]
+      },
+      "CapaInterna": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 48
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "opacidad": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "zoom_min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "leyenda": {
+            "type": "string"
+          },
+          "atribucion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "vigente": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "vector",
+              "xyz"
+            ]
+          },
+          "habilitada": {
+            "type": "boolean"
+          },
+          "versiones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "fecha": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "fuente": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                "publicada": {
+                  "type": "boolean"
+                },
+                "srid": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "informe": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "id",
+                "fecha",
+                "fuente",
+                "total",
+                "publicada",
+                "srid",
+                "informe"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "color",
+          "orden",
+          "opacidad",
+          "zoom_min",
+          "visible",
+          "leyenda",
+          "atribucion",
+          "fecha",
+          "version",
+          "vigente",
+          "revision",
+          "tipo",
+          "habilitada",
+          "versiones"
+        ]
+      },
+      "Carga": {
+        "type": "object",
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "format": "binary"
+          },
+          "fuente": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date"
+          },
+          "srid": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Obligatorio si el archivo carece de sistema declarado. Si se indican ambos deben coincidir."
+          }
+        },
+        "required": [
+          "archivo",
+          "fuente",
+          "fecha"
+        ]
+      },
+      "Activar": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "motivo"
+        ]
+      },
+      "Estilo": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[A-Fa-f0-9]{6}$"
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "opacidad": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "zoom_min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "habilitada": {
+            "type": "boolean"
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "minProperties": 2,
+        "additionalProperties": false
+      },
+      "Geometria": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "MultiPolygon"
+            ]
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ]
+      },
+      "Elemento": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "Feature"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/Geometria"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ]
+      },
+      "Ventana": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FeatureCollection"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Elemento"
+            },
+            "maxItems": 1500
+          }
+        },
+        "required": [
+          "type",
+          "version",
+          "features"
+        ]
+      },
+      "Padron": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "numero": {
+            "type": "string"
+          },
+          "localidad": {
+            "type": "string"
+          },
+          "seccion": {
+            "type": "string"
+          },
+          "zona": {
+            "type": "string",
+            "enum": [
+              "Urbana",
+              "Rural"
+            ]
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "referencia": {
+            "type": "string"
+          },
+          "unidad": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Oeste, sur, este y norte en EPSG:4326."
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "localidad",
+          "seccion",
+          "zona",
+          "direccion",
+          "referencia",
+          "unidad",
+          "version",
+          "bbox"
+        ]
+      },
+      "Busqueda": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Padron"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "pagina",
+          "limite"
+        ]
+      },
+      "Regla": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "articulo": {
+            "type": "string"
+          },
+          "fuente": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "area_m2": {
+            "type": "number"
+          },
+          "borde": {
+            "type": "boolean"
+          },
+          "vigente": {
+            "type": "boolean"
+          },
+          "parametros": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "documento": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "prioridad": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "excepcion": {
+            "type": "string"
+          },
+          "actividad": {
+            "type": "string",
+            "enum": [
+              "Permitida",
+              "Condicionada",
+              "Prohibida",
+              "Sin clasificación",
+              ""
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "articulo",
+          "fuente",
+          "fecha",
+          "hasta",
+          "version",
+          "area_m2",
+          "borde",
+          "vigente",
+          "parametros",
+          "documento",
+          "prioridad",
+          "excepcion",
+          "actividad"
+        ]
+      },
+      "Ficha": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "numero": {
+            "type": "string"
+          },
+          "localidad": {
+            "type": "string"
+          },
+          "seccion": {
+            "type": "string"
+          },
+          "zona": {
+            "type": "string",
+            "enum": [
+              "Urbana",
+              "Rural"
+            ]
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "referencia": {
+            "type": "string"
+          },
+          "unidad": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Oeste, sur, este y norte en EPSG:4326."
+          },
+          "fuente": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "division": {
+            "type": "string"
+          },
+          "vigente": {
+            "type": "boolean"
+          },
+          "ensayo": {
+            "type": "boolean"
+          },
+          "superficie_m2": {
+            "type": "number"
+          },
+          "superficie_oficial_m2": {
+            "type": "number",
+            "nullable": true
+          },
+          "normativa": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Regla"
+            }
+          },
+          "revision": {
+            "type": "boolean"
+          },
+          "estado_normativa": {
+            "type": "string"
+          },
+          "version_normativa": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "area_afectada_m2": {
+            "type": "number"
+          },
+          "minas": {
+            "type": "object",
+            "description": "Solo en la muestra. Direcciones y geositios vinculados por ubicación, categoría del suelo si cubre el padrón completo.",
+            "properties": {
+              "manzana": {
+                "type": "string"
+              },
+              "regimen": {
+                "type": "string"
+              },
+              "categoria": {
+                "type": "string",
+                "nullable": true
+              },
+              "direcciones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sitios": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "manzana",
+              "regimen",
+              "categoria",
+              "direcciones",
+              "sitios"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "localidad",
+          "seccion",
+          "zona",
+          "direccion",
+          "referencia",
+          "unidad",
+          "version",
+          "bbox",
+          "fuente",
+          "fecha",
+          "division",
+          "vigente",
+          "ensayo",
+          "superficie_m2",
+          "superficie_oficial_m2",
+          "normativa",
+          "revision",
+          "estado_normativa",
+          "version_normativa",
+          "area_afectada_m2"
+        ]
+      },
+      "Acceso": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "maxLength": 256
+          },
+          "otp": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "description": "Obligatorio para cuentas internas o con TOTP configurado."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "Registro": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 256,
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "nombre",
+          "email",
+          "password"
+        ]
+      },
+      "Recuperacion": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "writeOnly": true
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 256,
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "solicitante",
+                "ventanilla",
+                "revisor",
+                "director",
+                "admin",
+                "capas",
+                "normativa"
+              ]
+            }
+          },
+          "area": {
+            "type": "string"
+          },
+          "localidad": {
+            "type": "string"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64
+          },
+          "is_superuser": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "email",
+          "roles",
+          "area",
+          "localidad",
+          "activo"
+        ]
+      },
+      "Sesion": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 254,
+                "format": "email"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "solicitante",
+                    "ventanilla",
+                    "revisor",
+                    "director",
+                    "admin",
+                    "capas",
+                    "normativa"
+                  ]
+                }
+              },
+              "area": {
+                "type": "string"
+              },
+              "localidad": {
+                "type": "string"
+              },
+              "activo": {
+                "type": "boolean"
+              },
+              "username": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 64
+              },
+              "is_superuser": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "nombre",
+              "email",
+              "roles",
+              "area",
+              "localidad",
+              "activo"
+            ],
+            "nullable": true
+          },
+          "csrf": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuario",
+          "csrf"
+        ]
+      },
+      "Perfil": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "solicitante",
+                "ventanilla",
+                "revisor",
+                "director",
+                "capas",
+                "normativa"
+              ]
+            },
+            "minItems": 1
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "area": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 100
+          },
+          "localidad": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "roles",
+          "activo",
+          "motivo"
+        ]
+      },
+      "Auditoria": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "usuario_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "solicitante",
+                "ventanilla",
+                "revisor",
+                "director",
+                "admin",
+                "capas",
+                "normativa"
+              ]
+            }
+          },
+          "area": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accion": {
+            "type": "string"
+          },
+          "objeto": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "solicitud": {
+            "type": "string"
+          },
+          "cambios": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "usuario_id",
+          "roles",
+          "area",
+          "fecha",
+          "accion",
+          "objeto",
+          "motivo",
+          "solicitud",
+          "cambios"
+        ]
+      },
+      "Area": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "activa": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nombre",
+          "activa"
+        ]
+      },
+      "Tramite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "origen": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "requisitos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "maxItems": 40,
+            "uniqueItems": true,
+            "description": "Sin duplicados al ignorar mayúsculas. El nombre Anexo está reservado."
+          },
+          "pasos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "maxItems": 40,
+            "uniqueItems": true,
+            "description": "Sin duplicados al ignorar mayúsculas. El nombre Anexo está reservado."
+          },
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "plazo_dias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "nullable": true
+          },
+          "costo_uyu": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "exclusiveMaximum": true,
+            "multipleOf": 0.01,
+            "nullable": true
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "campos": {
+            "$ref": "#/components/schemas/Campos"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "origen",
+          "area",
+          "requisitos",
+          "pasos",
+          "desde",
+          "hasta",
+          "plazo_dias",
+          "costo_uyu",
+          "activo",
+          "version",
+          "campos"
+        ]
+      },
+      "PublicarTramite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Versión actual para reemplazar. Omitir al iniciar una serie."
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "origen": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "requisitos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "maxItems": 40,
+            "uniqueItems": true,
+            "description": "Sin duplicados al ignorar mayúsculas. El nombre Anexo está reservado."
+          },
+          "pasos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "maxItems": 40,
+            "uniqueItems": true,
+            "description": "Sin duplicados al ignorar mayúsculas. El nombre Anexo está reservado."
+          },
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "plazo_dias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "nullable": true
+          },
+          "costo_uyu": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "exclusiveMaximum": true,
+            "multipleOf": 0.01,
+            "nullable": true
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "campos": {
+            "$ref": "#/components/schemas/Campos"
+          }
+        },
+        "required": [
+          "nombre",
+          "origen",
+          "area",
+          "activo",
+          "motivo"
+        ]
+      },
+      "Verificacion": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "tipo",
+          "codigo",
+          "sha256",
+          "fecha"
+        ]
+      },
+      "Crear": {
+        "type": "object",
+        "properties": {
+          "tramite_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "padron_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "version_padron": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "detalle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 5000
+          },
+          "representado": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "titular_email": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 254,
+            "format": "email",
+            "description": "Solo ingreso presencial por ventanilla. Debe identificar a otra cuenta activa con rol solicitante."
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/Respuestas"
+          }
+        },
+        "required": [
+          "tramite_id",
+          "padron_id",
+          "version_padron"
+        ]
+      },
+      "Editar": {
+        "type": "object",
+        "properties": {
+          "detalle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 5000
+          },
+          "representado": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/Respuestas"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Resumen": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "presentado",
+              "recibido",
+              "en_revision",
+              "observado",
+              "elevado",
+              "aprobado",
+              "rechazado",
+              "emitido",
+              "cerrado",
+              "desistido",
+              "vencido"
+            ]
+          },
+          "canal": {
+            "type": "string",
+            "enum": [
+              "web",
+              "ventanilla"
+            ]
+          },
+          "area": {
+            "type": "string"
+          },
+          "padron_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "padron": {
+            "type": "string"
+          },
+          "localidad": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "asignado_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "presentar",
+                "recibir",
+                "derivar",
+                "asignar",
+                "revisar",
+                "observar",
+                "subsanar",
+                "elevar",
+                "devolver",
+                "aprobar",
+                "rechazar",
+                "emitir",
+                "cerrar",
+                "desistir",
+                "vencer",
+                "reabrir",
+                "nota"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "estado",
+          "canal",
+          "area",
+          "padron_id",
+          "padron",
+          "localidad",
+          "tipo",
+          "asignado_id",
+          "fecha",
+          "vence",
+          "acciones"
+        ]
+      },
+      "Evento": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accion": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "presentado",
+              "recibido",
+              "en_revision",
+              "observado",
+              "elevado",
+              "aprobado",
+              "rechazado",
+              "emitido",
+              "cerrado",
+              "desistido",
+              "vencido"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "cambios": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "fecha",
+          "accion",
+          "estado",
+          "motivo"
+        ]
+      },
+      "Adjunto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "requisito": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "requisito",
+          "version",
+          "sha256",
+          "fecha"
+        ]
+      },
+      "Expediente": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "presentado",
+              "recibido",
+              "en_revision",
+              "observado",
+              "elevado",
+              "aprobado",
+              "rechazado",
+              "emitido",
+              "cerrado",
+              "desistido",
+              "vencido"
+            ]
+          },
+          "canal": {
+            "type": "string",
+            "enum": [
+              "web",
+              "ventanilla"
+            ]
+          },
+          "area": {
+            "type": "string"
+          },
+          "padron_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "padron": {
+            "type": "string"
+          },
+          "localidad": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "asignado_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "presentar",
+                "recibir",
+                "derivar",
+                "asignar",
+                "revisar",
+                "observar",
+                "subsanar",
+                "elevar",
+                "devolver",
+                "aprobar",
+                "rechazar",
+                "emitir",
+                "cerrar",
+                "desistir",
+                "vencer",
+                "reabrir",
+                "nota"
+              ]
+            }
+          },
+          "tramite": {
+            "$ref": "#/components/schemas/Tramite"
+          },
+          "version_padron": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "titular": {
+            "type": "string"
+          },
+          "detalle": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 5000
+          },
+          "representado": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evento"
+            }
+          },
+          "observado": {
+            "type": "string",
+            "nullable": true
+          },
+          "version_normativa": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true
+          },
+          "adjuntos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Adjunto"
+            }
+          },
+          "documentos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "tipo": {
+                  "type": "string"
+                },
+                "codigo": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "fecha": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "tipo",
+                "codigo",
+                "sha256",
+                "fecha"
+              ]
+            }
+          },
+          "bloqueo": {
+            "type": "string"
+          },
+          "respuestas": {
+            "$ref": "#/components/schemas/Respuestas"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "estado",
+          "canal",
+          "area",
+          "padron_id",
+          "padron",
+          "localidad",
+          "tipo",
+          "asignado_id",
+          "fecha",
+          "vence",
+          "acciones",
+          "tramite",
+          "version_padron",
+          "titular",
+          "detalle",
+          "representado",
+          "editable",
+          "historial",
+          "observado",
+          "version_normativa",
+          "adjuntos",
+          "documentos",
+          "bloqueo",
+          "respuestas"
+        ]
+      },
+      "Accion": {
+        "type": "object",
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "presentar",
+              "recibir",
+              "derivar",
+              "asignar",
+              "revisar",
+              "observar",
+              "subsanar",
+              "elevar",
+              "devolver",
+              "aprobar",
+              "rechazar",
+              "emitir",
+              "cerrar",
+              "desistir",
+              "vencer",
+              "reabrir",
+              "nota"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000,
+            "description": "Obligatorio salvo presentar, recibir, revisar, emitir y cerrar."
+          },
+          "asignado_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Obligatorio al asignar."
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Otra área activa al derivar."
+          },
+          "requisito": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 150,
+            "description": "Requisito observado o Anexo."
+          },
+          "aceptar_cambios": {
+            "type": "boolean",
+            "description": "Solo tras revisar un cambio de padrón o normativa al decidir."
+          }
+        },
+        "required": [
+          "accion"
+        ]
+      },
+      "Archivo": {
+        "type": "object",
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "format": "binary"
+          },
+          "requisito": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 150,
+            "default": "Anexo"
+          }
+        },
+        "required": [
+          "archivo"
+        ]
+      },
+      "Reporte": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "estados": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "equipo": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "tipos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "localidades": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "hitos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "emitidos_por_localidad": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "emisiones_mensuales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mes": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                },
+                "localidad": {
+                  "type": "string"
+                },
+                "cantidad": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "mes",
+                "localidad",
+                "cantidad"
+              ]
+            }
+          },
+          "canales": {
+            "type": "object",
+            "description": "Cantidad de expedientes por canal dentro del conjunto filtrado. Incluye ceros.",
+            "properties": {
+              "web": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ventanilla": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "web",
+              "ventanilla"
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "estados",
+          "equipo",
+          "tipos",
+          "localidades",
+          "hitos",
+          "emitidos_por_localidad",
+          "emisiones_mensuales",
+          "canales"
+        ]
+      },
+      "CuentaPropia": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "segundo_factor": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "segundo_factor"
+            ]
+          }
+        ]
+      },
+      "CambioClave": {
+        "type": "object",
+        "properties": {
+          "actual": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "maxLength": 256
+          },
+          "nueva": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "maxLength": 256,
+            "minLength": 12
+          },
+          "otp": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "description": "Obligatorio para cuentas internas o con TOTP configurado."
+          }
+        },
+        "required": [
+          "actual",
+          "nueva"
+        ]
+      },
+      "Campo": {
+        "type": "object",
+        "description": "Definición asociada a una versión de trámite. Las claves son únicas dentro de esa versión.",
+        "properties": {
+          "clave": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "minLength": 1,
+            "maxLength": 40,
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype"
+              ]
+            },
+            "description": "Única dentro del formulario. No se admiten constructor ni prototype."
+          },
+          "etiqueta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Texto plano imprimible. No puede quedar en blanco."
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "texto",
+              "numero",
+              "fecha",
+              "si_no"
+            ]
+          },
+          "obligatorio": {
+            "type": "boolean",
+            "description": "Se exige al presentar y al subsanar. Se admite guardar un borrador incompleto."
+          },
+          "requisito": {
+            "type": "string",
+            "maxLength": 150,
+            "description": "Cadena vacía o el nombre de un requisito documental de la misma versión."
+          }
+        },
+        "required": [
+          "clave",
+          "etiqueta",
+          "tipo",
+          "obligatorio",
+          "requisito"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "clave": "superficie_m2",
+          "etiqueta": "Superficie solicitada en m²",
+          "tipo": "numero",
+          "obligatorio": true,
+          "requisito": "Plano de ensayo"
+        }
+      },
+      "Campos": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "$ref": "#/components/schemas/Campo"
+        },
+        "description": "Lista ordenada del formulario de una versión. Al iniciar una serie, la omisión equivale a una lista vacía. Al publicar otra versión, la omisión conserva los campos previos y una lista explícita reemplaza la anterior.",
+        "example": [
+          {
+            "clave": "actividad",
+            "etiqueta": "Actividad solicitada",
+            "tipo": "texto",
+            "obligatorio": true,
+            "requisito": ""
+          },
+          {
+            "clave": "superficie_m2",
+            "etiqueta": "Superficie solicitada en m²",
+            "tipo": "numero",
+            "obligatorio": true,
+            "requisito": "Plano de ensayo"
+          },
+          {
+            "clave": "fecha_plano",
+            "etiqueta": "Fecha del plano",
+            "tipo": "fecha",
+            "obligatorio": false,
+            "requisito": ""
+          },
+          {
+            "clave": "reforma",
+            "etiqueta": "¿Incluye reforma?",
+            "tipo": "si_no",
+            "obligatorio": true,
+            "requisito": ""
+          }
+        ]
+      },
+      "Respuestas": {
+        "type": "object",
+        "maxProperties": 30,
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "description": "Solo claves de la versión enlazada. Cada valor es una cadena. texto admite hasta 500 caracteres. numero es decimal no negativo, hasta diez cifras enteras y dos decimales, con punto. fecha es una fecha válida AAAA-MM-DD y si_no admite si o no. El servidor coteja cada valor con su tipo y exige los obligatorios al presentar o subsanar. En PATCH, omitir respuestas conserva las anteriores. Incluirlo sustituye el conjunto completo. Una cadena vacía equivale a no contestar.",
+        "example": {
+          "actividad": "Taller de ensayo",
+          "superficie_m2": "48.25",
+          "fecha_plano": "2026-11-30",
+          "reforma": "si"
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Entrada inválida",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Credenciales incorrectas",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Acción, origen o CSRF no autorizados",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Recurso inexistente o sin acceso",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E405": {
+        "description": "Método no permitido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Estado, datos o versión en conflicto",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Excede el tamaño permitido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Formato de petición incorrecto",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Consulta excesiva o escala fuera de rango",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "Límite de intentos alcanzado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Error interno",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Servicio, esquema, archivo o base no disponibles",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sesion": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "vu_id",
+        "description": "Cookie HttpOnly de dos horas compartida por /admin y /api en el mismo host."
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Valor csrf de la sesión vigente. No se guarda en la URL."
+      }
+    }
+  }
+}

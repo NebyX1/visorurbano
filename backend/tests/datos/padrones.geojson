@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "referencia": "MIN-1234",
+        "division": "Lavalleja",
+        "localidad": "Minas",
+        "seccion": "01",
+        "zona": "Urbana",
+        "numero": "1234",
+        "direccion": "Calle de ensayo 987"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-55.237, -34.377], [-55.237, -34.378], [-55.236, -34.378], [-55.236, -34.377], [-55.237, -34.377]]]
+      }
+    }
+  ]
+}

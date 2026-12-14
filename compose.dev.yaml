@@ -1,0 +1,8 @@
+# Solo desarrollo local. Usa los mismos tres servicios e imágenes.
+services:
+  backend:
+    volumes:
+      - ./backend/app:/srv/app:ro
+      - ./backend/tests:/srv/tests:ro
+      - ./backend/migrations:/srv/migrations
+

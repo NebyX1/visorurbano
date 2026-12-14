@@ -1,0 +1,56 @@
+#!/bin/sh
+# El entrypoint oficial carga este archivo antes de 20-envsubst-on-templates.sh.
+set -eu
+: "${SITE_URL:?Defina SITE_URL}"
+: "${BACKEND_URL:=http://backend:8000}"
+: "${PUBLIC_API_BASE_URL:=/api/v1}"
+: "${FORCE_HTTPS:=true}"
+fail_config() { echo "Configuración inválida de $1" >&2; exit 1; }
+valid_origin() {
+    case "$1" in *[!a-zA-Z0-9:./-]*) return 1;; esac
+    printf '%s' "$1" | grep -Eq '^https?://[a-zA-Z0-9][a-zA-Z0-9.-]*(:[0-9]{1,5})?$'
+}
+valid_origin "$SITE_URL" || fail_config SITE_URL
+valid_origin "$BACKEND_URL" || fail_config BACKEND_URL
+case "$FORCE_HTTPS" in
+    true|1) HTTPS_REQUIRED=1; case "$SITE_URL" in https://*) ;; *) fail_config SITE_URL;; esac ;;
+    false|0) HTTPS_REQUIRED=0 ;;
+    *) fail_config FORCE_HTTPS ;;
+esac
+host=${SITE_URL#*://}
+SERVER_NAMES=${host%:*}
+split_list() {
+    printf '%s' "$1" | tr ',' ' '
+}
+for var in "${PUBLIC_ALLOWED_URLS:-}" "${CORS_ALLOWED_ORIGINS:-}" "${ALLOWED_HOSTS:-}"; do
+    case "$var" in *[!a-zA-Z0-9:.,/\ -]*) fail_config "lista de orígenes" ;; esac
+done
+for other in $(split_list "${ALLOWED_HOSTS:-}"); do
+    case "$other" in .*|*[!a-zA-Z0-9.-]*) fail_config ALLOWED_HOSTS ;; esac
+    case " $SERVER_NAMES " in *" $other "*) ;; *) SERVER_NAMES="$SERVER_NAMES $other";; esac
+done
+PUBLIC_API_BASE_URL=${PUBLIC_API_BASE_URL%/}
+API_ORIGIN=
+case "$PUBLIC_API_BASE_URL" in
+    /api/v1) ;;
+    http*://*/api/v1)
+        API_ORIGIN=${PUBLIC_API_BASE_URL%/api/v1}
+        valid_origin "$API_ORIGIN" || fail_config PUBLIC_API_BASE_URL ;;
+    *) fail_config PUBLIC_API_BASE_URL ;;
+esac
+ALLOWED_URLS="$SITE_URL"
+for url in $(split_list "${PUBLIC_ALLOWED_URLS:-}"); do
+    valid_origin "$url" || fail_config PUBLIC_ALLOWED_URLS
+    ALLOWED_URLS="$ALLOWED_URLS,$url"
+done
+if [ -n "$API_ORIGIN" ]; then
+    case ",$ALLOWED_URLS," in *",$API_ORIGIN,"*) ;; *) fail_config PUBLIC_ALLOWED_URLS ;; esac
+    case "$HTTPS_REQUIRED:$API_ORIGIN" in 1:http:*) fail_config PUBLIC_API_BASE_URL;; esac
+fi
+CORS_MAP=
+for url in "$SITE_URL" $(split_list "${CORS_ALLOWED_ORIGINS:-}"); do
+    valid_origin "$url" || fail_config CORS_ALLOWED_ORIGINS
+    case "$CORS_MAP" in *"\"$url\""*) ;; *) CORS_MAP="$CORS_MAP \"$url\" \"$url\";" ;; esac
+done
+export SERVER_NAMES CORS_MAP API_ORIGIN BACKEND_URL ALLOWED_URLS SITE_URL PUBLIC_API_BASE_URL HTTPS_REQUIRED
+export NGINX_ENVSUBST_FILTER='^(SERVER_NAMES|CORS_MAP|API_ORIGIN|BACKEND_URL|ALLOWED_URLS|SITE_URL|PUBLIC_API_BASE_URL|HTTPS_REQUIRED)$'

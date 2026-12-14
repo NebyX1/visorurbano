@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acceso de administración · Visor Urbano Lavalleja</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:#edf4f4;color:#132e45;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,420px);background:white;border-radius:20px;overflow:hidden;box-shadow:0 16px 48px #0b364817}
+header{background:linear-gradient(118deg,#102e49,#00685a);padding:27px 30px;color:white}
+header span{color:#b2f4e3;font-size:.8rem;letter-spacing:.045em;font-weight:650}
+h1{font-size:1.44rem;line-height:1.2;margin:9px 0 0;letter-spacing:-.025em}
+form{display:grid;gap:18px;padding:27px 30px 31px}
+label,button{font-size:.9rem;font-weight:600}
+input,button{padding:12px;border:1px solid #b5cbd1;border-radius:10px;width:100%;font-family:inherit}
+input{margin-top:6px;font-size:1rem;background:#f8fbfc}button{cursor:pointer;color:white;background:#006957;border:0;min-height:46px}
+button:hover{background:#005245}button[name]{background:white;color:#006957}
+:focus-visible{outline:3px solid #478ed5;outline-offset:2px}p{font-size:.94rem;margin:0;color:#476074}p[role]{color:#9a281d}
+</style>
+</head>
+<body><main>
+<header><span>Visor Urbano · Lavalleja</span><h1>{{ 'Verificá tu identidad' if session.paso else 'Acceso de administración' }}</h1></header>
+<form method="post" action="/admin/login">
+<input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if session.paso %}
+<p>{{ 'Enviamos un código a tu correo. Vence en cinco minutos.' if session.correo else 'Ingresá el código de tu aplicación de autenticación.' }}</p>
+<label>Código de seis dígitos<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required autofocus></label>
+<button>Ingresar</button><button name="cancelar" value="1" formnovalidate>Volver al ingreso</button>
+{% else %}
+<label>Correo electrónico<input type="email" name="email" autocomplete="username" maxlength="254" required autofocus></label>
+<label>Contraseña<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+<label>¿Cuánto es {{ session.suma[0] }} + {{ session.suma[1] }}?<input name="captcha" inputmode="numeric" autocomplete="off" pattern="[0-9]{1,2}" required></label>
+<button>Continuar</button>
+{% endif %}
+</form></main></body></html>
