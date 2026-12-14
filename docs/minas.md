@@ -60,7 +60,9 @@ El comando valida y publica en la misma transacción los archivos [padrones.geoj
 
 ## Cómo reproducir el recorte
 
-Los originales grandes quedan fuera del repositorio. Los enlaces de origen pueden cambiar de edición. Compará las [huellas SHA-256 del corte](../backend/datos/minas/sha256.json) antes de repetir el proceso. Para una nueva edición revisá fechas, condiciones, proyección, controles de cobertura, ejemplos y atribuciones antes de volver a publicar.
+La rama principal incluye las 240 teselas que usa el visor. Para regenerar el mosaico, podés descargar las [nueve hojas originales del vuelo de Minas](https://github.com/NebyX1/visorurbano/tree/codex/ortofotos-minas-2025) con Git LFS (544 MB) o usar los enlaces de la IDE que figuran abajo.
+
+Los enlaces de origen pueden cambiar de edición. Compará las [huellas SHA-256 del corte](../backend/datos/minas/sha256.json) antes de repetir el proceso. Para una nueva edición revisá fechas, condiciones, proyección, controles de cobertura, ejemplos y atribuciones antes de volver a publicar.
 
 En una carpeta de trabajo externa reuní estos insumos públicos.
 

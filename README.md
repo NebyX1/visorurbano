@@ -6,7 +6,18 @@ Aplicación de ensayo para consultar padrones, entender afectaciones y gestionar
 
 ## Arranque local desde una copia nueva
 
-Se necesitan Docker con contenedores Linux, Compose y Python 3.11 o posterior para las utilidades del host. Ejecutar en la raíz del repositorio. El primer comando crea una configuración privada de ensayo con secretos aleatorios. No reemplaza un .env existente. Si ya hay una configuración, conservarla y verificar que sea la de ensayo antes de cargar datos.
+Para seguir en otra computadora, cloná la rama principal y entrá en la carpeta del proyecto.
+
+```sh
+git clone --single-branch --branch main https://github.com/NebyX1/visorurbano.git
+cd visorurbano
+```
+
+La copia incluye los 5.497 padrones de la muestra de Minas y las 240 teselas de la ortofoto. Solo necesitás las [nueve hojas originales de la IDE](https://github.com/NebyX1/visorurbano/tree/codex/ortofotos-minas-2025) si vas a regenerar el mosaico. Están en una rama separada con Git LFS.
+
+El archivo `.env`, la base de datos en uso y los adjuntos quedan en el equipo de origen. Para trasladar una instalación con sus datos, seguí la [guía de respaldo y recuperación](docs/RECUPERACION.md).
+
+Para crear un entorno de ensayo necesitás Docker con contenedores Linux, Compose y Python 3.11 o posterior. Desde la raíz del repositorio, ejecutá los comandos que siguen. El script `scripts/ensayo.py` genera un `.env` privado con secretos aleatorios. Si ya tenés un `.env`, omití ese paso y verificá que la configuración sea de ensayo antes de cargar datos.
 
 ```sh
 python scripts/ensayo.py
