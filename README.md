@@ -6,14 +6,15 @@ Aplicación de ensayo para consultar padrones, entender afectaciones y gestionar
 
 ## Arranque local desde una copia nueva
 
-Para seguir en otra computadora, cloná la rama principal y entrá en la carpeta del proyecto.
+Para seguir en otra computadora con el proyecto completo, instalá Git LFS y ejecutá los siguientes comandos.
 
 ```sh
-git clone --single-branch --branch main https://github.com/NebyX1/visorurbano.git
+git lfs install
+git clone https://github.com/NebyX1/visorurbano.git
 cd visorurbano
 ```
 
-La copia incluye los 5.497 padrones de la muestra de Minas y las 240 teselas de la ortofoto. Solo necesitás las [nueve hojas originales de la IDE](https://github.com/NebyX1/visorurbano/tree/codex/ortofotos-minas-2025) si vas a regenerar el mosaico. Están en una rama separada con Git LFS.
+La rama `main` incluye los 5.497 padrones de Minas, las 240 teselas que usa el visor y las [nueve hojas originales de la IDE](ortofotos/minas-2025/README.md). Git LFS descarga los originales (544 MB) al clonar. Solo se necesitan para regenerar el mosaico y quedan fuera de las imágenes de Docker.
 
 El archivo `.env`, la base de datos en uso y los adjuntos quedan en el equipo de origen. Para trasladar una instalación con sus datos, seguí la [guía de respaldo y recuperación](docs/RECUPERACION.md).
 
